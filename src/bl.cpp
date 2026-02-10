@@ -257,6 +257,7 @@ void bl_init(void)
     // In this case the command to display the actual target image is ignored as the display is
     //  still working on the logo command.
     // This block is being commented out for now as a hack to work around this issue.
+    // HACK: uncomment this block to display a hardcoded image
     // if (wakeup_reason != ESP_SLEEP_WAKEUP_TIMER)
     // {
     //     Log.info("%s [%d]: Display TRMNL logo start\r\n", __FILE__, __LINE__);
@@ -514,7 +515,7 @@ void bl_init(void)
   break;
   case HTTPS_PLUGIN_NOT_ATTACHED:
   {
-    if (preferences.getInt(PREFERENCES_SLEEP_TIME_KEY, 0) != SLEEP_TIME_WHILE_PLUGIN_NOT_ATTACHED)
+    if (preferences.getUInt(PREFERENCES_SLEEP_TIME_KEY, 0) != SLEEP_TIME_WHILE_PLUGIN_NOT_ATTACHED)
     {
       Log.info("%s [%d]: write new refresh rate: %d\r\n", __FILE__, __LINE__, SLEEP_TIME_WHILE_PLUGIN_NOT_ATTACHED);
       preferences.putUInt(PREFERENCES_SLEEP_TIME_KEY, SLEEP_TIME_WHILE_PLUGIN_NOT_ATTACHED);
@@ -562,7 +563,7 @@ ApiDisplayInputs loadApiDisplayInputs(Preferences &preferences)
   if (preferences.isKey(PREFERENCES_FRIENDLY_ID))
   {
     inputs.friendlyId = preferences.getString(PREFERENCES_FRIENDLY_ID, PREFERENCES_FRIENDLY_ID_DEFAULT);
-    Log.info("%s [%d]: %s key exists. Value - %s\r\n", __FILE__, __LINE__, PREFERENCES_FRIENDLY_ID, inputs.friendlyId);
+    Log.info("%s [%d]: %s key exists. Value - %s\r\n", __FILE__, __LINE__, PREFERENCES_FRIENDLY_ID, inputs.friendlyId.c_str());
   }
   else
   {
@@ -1056,7 +1057,10 @@ https_request_err_e handleApiDisplayResponse(ApiDisplayResponse &apiResponse)
             status = false;
           }
           // sleep 5 seconds
-          sleep_5_seconds = true;
+          if (!flag)
+          {
+            sleep_5_seconds = true;
+          }
         }
         else
         {
@@ -1072,11 +1076,10 @@ https_request_err_e handleApiDisplayResponse(ApiDisplayResponse &apiResponse)
                 Log.error("%s [%d]: FLag writing failed\r\n", __FILE__, __LINE__);
             }
           }
-          // Using filename from API response
-          new_filename = apiResponse.filename;
 
           // Print the extracted string
           Log.info("%s [%d]: New filename - %s\r\n", __FILE__, __LINE__, new_filename.c_str());
+          // HACK: Change this to if (true) to force displaying a new image each time
           if (!checkCurrentFileName(new_filename))
           {
             Log.info("%s [%d]: New image. Show it.\r\n", __FILE__, __LINE__);
@@ -1096,12 +1099,12 @@ https_request_err_e handleApiDisplayResponse(ApiDisplayResponse &apiResponse)
         Log.info("%s [%d]: firmware_url: %s\r\n", __FILE__, __LINE__, firmware_url.c_str());
         firmware_url.toCharArray(binUrl, firmware_url.length() + 1);
       }
-      Log.info("%s [%d]: refresh_rate: %d\r\n", __FILE__, __LINE__, rate);
+      Log.info("%s [%d]: refresh_rate: %d\r\n", __FILE__, __LINE__, (uint32_t)rate);
       if (rate != preferences.getUInt(PREFERENCES_SLEEP_TIME_KEY, SLEEP_TIME_TO_SLEEP))
       {
-        Log.info("%s [%d]: write new refresh rate: %d\r\n", __FILE__, __LINE__, rate);
+        Log.info("%s [%d]: write new refresh rate: %d\r\n", __FILE__, __LINE__, (uint32_t)rate);
         preferences.putUInt(PREFERENCES_SLEEP_TIME_KEY, rate);
-        Log.info("%s [%d]: written new refresh rate: %d\r\n", __FILE__, __LINE__, result);
+        Log.info("%s [%d]: written new refresh rate: %d\r\n", __FILE__, __LINE__, (uint32_t)rate);
       }
 
       if (reset_firmware)
@@ -1220,12 +1223,12 @@ https_request_err_e handleApiDisplayResponse(ApiDisplayResponse &apiResponse)
         if (action.equals("sleep"))
         {
           uint64_t rate = apiResponse.refresh_rate;
-          Log.info("%s [%d]: refresh_rate: %d\r\n", __FILE__, __LINE__, rate);
+          Log.info("%s [%d]: refresh_rate: %d\r\n", __FILE__, __LINE__, (uint32_t)rate);
           if (rate != preferences.getUInt(PREFERENCES_SLEEP_TIME_KEY, SLEEP_TIME_TO_SLEEP))
           {
-            Log.info("%s [%d]: write new refresh rate: %d\r\n", __FILE__, __LINE__, rate);
+            Log.info("%s [%d]: write new refresh rate: %d\r\n", __FILE__, __LINE__, (uint32_t)rate);
             preferences.putUInt(PREFERENCES_SLEEP_TIME_KEY, rate);
-            Log.info("%s [%d]: written new refresh rate: %d\r\n", __FILE__, __LINE__, result);
+            Log.info("%s [%d]: written new refresh rate: %d\r\n", __FILE__, __LINE__, (uint32_t)rate);
           }
           status = false;
           result = HTTPS_SUCCESS;
@@ -2196,7 +2199,7 @@ static bool checkCurrentFileName(String &newName)
 {
   String currentFilename = preferences.getString(PREFERENCES_FILENAME_KEY, "");
 
-  Log.error("%s [%d]: Current filename: %s\r\n", __FILE__, __LINE__, currentFilename);
+  Log.error("%s [%d]: Current filename: %s\r\n", __FILE__, __LINE__, currentFilename.c_str());
 
   if (currentFilename.equals(newName))
   {
