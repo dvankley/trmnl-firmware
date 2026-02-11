@@ -29,7 +29,7 @@ BBEPAPER bbep(EP75R_800x480);
     {EP75YR_800x480, EP75YR_800x480}, // b = darker grays
 };
 BBEPAPER bbep(EP75YR_800x480);
-#elif defined(BOARD_SEEED_RETERMINAL_E1002)
+#elif (defined(BOARD_SEEED_RETERMINAL_E1002) || defined(BOARD_GOOD_DISPLAY_ESP32E6_E01))
     {EP73_SPECTRA_800x480, EP73_SPECTRA_800x480}, // default (for original EPD)
     {EP73_SPECTRA_800x480, EP73_SPECTRA_800x480}, // a = uses built-in fast + 4-gray
     {EP73_SPECTRA_800x480, EP73_SPECTRA_800x480}, // b = darker grays
@@ -42,7 +42,7 @@ BBEPAPER bbep(EP73_SPECTRA_800x480);
 };
 BBEPAPER bbep(EP75_800x480);
 #endif
-#ifdef BOARD_SEEED_RETERMINAL_E1002
+#if (defined(BOARD_SEEED_RETERMINAL_E1002) || defined(BOARD_GOOD_DISPLAY_ESP32E6_E01))
 uint8_t u8SpectraPal[512]; // RGB333 mapped to closest Spectra6 color
 #endif // E1002
 #else
@@ -499,7 +499,7 @@ unsigned char GetBWYRPixel(int r, int g, int b)
     }
     return ucOut;
 } /* GetBWYRPixel() */
-#ifdef BOARD_SEEED_RETERMINAL_E1002
+#if (defined(BOARD_SEEED_RETERMINAL_E1002) || defined(BOARD_GOOD_DISPLAY_ESP32E6_E01))
 //
 // bb_epaper colors to map to Spectra6 colors
 // The RGB values are not correct for the panel, but for simple mapping
@@ -561,7 +561,7 @@ uint16_t rgb333;
  * @return none
  */
 #ifdef BB_EPAPER
-#ifdef BOARD_SEEED_RETERMINAL_E1002
+#if (defined(BOARD_SEEED_RETERMINAL_E1002) || defined(BOARD_GOOD_DISPLAY_ESP32E6_E01))
 //
 // Draw the PNG image into the local framebuffer memory using the drawPixel() method
 // to do color translation and to properly format the memory layout
@@ -1202,7 +1202,7 @@ PNG *png = new PNG();
             Log_info("%s [%d]: Decoding %d-bpp png (current)\r\n", __FILE__, __LINE__, png->getBpp());
             // Prepare target memory window (entire display)
 #ifdef BB_EPAPER
-#ifdef BOARD_SEEED_RETERMINAL_E1002
+#if (defined(BOARD_SEEED_RETERMINAL_E1002) || defined(BOARD_GOOD_DISPLAY_ESP32E6_E01))
             CreateSpectra6Pal(); // create a fast color matching palette
             if (bbep.allocBuffer() != BBEP_SUCCESS) {
                 Log_error("%s [%d]: bbep.AllocBuffer failed!\n\r", __FILE__, __LINE__);
